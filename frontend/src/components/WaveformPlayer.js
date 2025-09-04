@@ -4,12 +4,6 @@ import { Button } from './ui/button';
 import { Slider } from './ui/slider';
 import { Play, Pause, RotateCcw, Volume2 } from 'lucide-react';
 
-import { useEffect, useRef, useState } from 'react';
-import WaveSurfer from 'wavesurfer.js';
-import { Button } from './ui/button';
-import { Slider } from './ui/slider';
-import { Play, Pause, RotateCcw, Volume2 } from 'lucide-react';
-
 const WaveformPlayer = ({ audioData }) => {
   const waveformRef = useRef(null);
   const wavesurferRef = useRef(null);
@@ -195,7 +189,7 @@ const WaveformPlayer = ({ audioData }) => {
   return (
     <div className="space-y-4">
       {/* Waveform Display */}
-      <div className="waveform-container">
+      <div className="waveform-container relative">
         <div ref={waveformRef} className="w-full h-full" />
         {!isReady && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/20">
@@ -259,6 +253,8 @@ const WaveformPlayer = ({ audioData }) => {
     </div>
   );
 };
+
+export default WaveformPlayer;
 
   const formatTime = (time) => {
     const minutes = Math.floor(time / 60);
