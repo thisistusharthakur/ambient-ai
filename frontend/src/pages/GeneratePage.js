@@ -27,6 +27,7 @@ import { useAudioStore } from '../store/audioStore';
 import { generateMockAudio } from '../utils/audioUtils';
 
 const GeneratePage = () => {
+  const location = useLocation();
   const [prompt, setPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [currentAudio, setCurrentAudio] = useState(null);
@@ -43,6 +44,18 @@ const GeneratePage = () => {
     currentProject,
     addToProject 
   } = useAudioStore();
+
+  // Handle preset data from navigation
+  useEffect(() => {
+    if (location.state?.preset) {
+      const preset = location.state.preset;
+      setPrompt(preset.prompt || '');
+      setSteps([preset.steps || 50]);
+      setGuidance([preset.guidance || 7.5]);
+      setSpeed([preset.speed || 1.0]);
+      setDuration([preset.duration || 10]);
+    }
+  }, [location.state]);
 
   const quickPrompts = [
     "Gentle rain on leaves with distant thunder",
