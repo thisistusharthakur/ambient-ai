@@ -27,32 +27,23 @@ const WaveformPlayer = ({ audioData }) => {
           waveColor: '#3b82f6',
           progressColor: '#1d4ed8',
           cursorColor: '#ffffff',
-          barWidth: 2,
+          barWidth: 3,
           barGap: 1,
           height: 100,
           normalize: true,
-          backend: 'WebAudio',
           responsive: true,
+          backend: 'WebAudio'
         });
 
-        // Generate mock peaks if not provided
-        const peaks = audioData.waveformPeaks || generateMockPeaks(audioData.duration * 1000);
+        // Generate mock peaks
+        const peaks = audioData.waveformPeaks || generateMockPeaks(1000);
         
-        // Create an empty audio buffer and load it
-        const sampleRate = 44100;
-        const numSamples = audioData.duration * sampleRate;
+        // Create simple mock audio data
+        const mockAudioData = 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmccGjoAAA=';
         
-        // Load with empty data first to initialize
-        wavesurferRef.current.empty();
-        wavesurferRef.current.load('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmccGjoAAA=');
+        // Load audio
+        wavesurferRef.current.load(mockAudioData);
         
-        // Update with actual peaks
-        setTimeout(() => {
-          if (wavesurferRef.current && peaks) {
-            wavesurferRef.current.loadBlob(generateAudioBlob(peaks, audioData.duration));
-          }
-        }, 100);
-
         // Event listeners
         wavesurferRef.current.on('ready', () => {
           console.log('WaveSurfer ready');
@@ -108,7 +99,7 @@ const WaveformPlayer = ({ audioData }) => {
 
   const generateMockPeaks = (length) => {
     const peaks = [];
-    for (let i = 0; i < Math.min(length, 2000); i++) { // Limit peaks for performance
+    for (let i = 0; i < length; i++) {
       // Generate realistic audio waveform peaks
       const baseAmplitude = Math.sin(i / 100) * 0.5;
       const noise = (Math.random() - 0.5) * 0.3;
@@ -116,47 +107,6 @@ const WaveformPlayer = ({ audioData }) => {
       peaks.push((baseAmplitude + noise) * envelope);
     }
     return peaks;
-  };
-
-  const generateAudioBlob = (peaks, duration) => {
-    // Create a simple WAV file from peaks data
-    const sampleRate = 44100;
-    const numSamples = duration * sampleRate;
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-    
-    // WAV header
-    const writeString = (offset, string) => {
-      for (let i = 0; i < string.length; i++) {
-        view.setUint8(offset + i, string.charCodeAt(i));
-      }
-    };
-    
-    writeString(0, 'RIFF');
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeString(8, 'WAVE');
-    writeString(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeString(36, 'data');
-    view.setUint32(40, numSamples * 2, true);
-    
-    // Generate audio data from peaks
-    let offset = 44;
-    const peakRatio = peaks.length / numSamples;
-    for (let i = 0; i < numSamples; i++) {
-      const peakIndex = Math.floor(i * peakRatio);
-      const sample = peaks[peakIndex] || 0;
-      view.setInt16(offset, sample * 32767, true);
-      offset += 2;
-    }
-    
-    return new Blob([buffer], { type: 'audio/wav' });
   };
 
   const handlePlayPause = () => {
@@ -192,7 +142,7 @@ const WaveformPlayer = ({ audioData }) => {
       <div className="waveform-container relative">
         <div ref={waveformRef} className="w-full h-full" />
         {!isReady && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+          <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg">
             <div className="text-sm text-gray-400">Loading waveform...</div>
           </div>
         )}
